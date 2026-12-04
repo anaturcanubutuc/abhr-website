@@ -57,10 +57,10 @@ const makeDb = (accessToken) => {
       try{const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?order=created_at.desc${extra}`,{headers:{apikey:SUPABASE_KEY,Authorization:authHeader},signal:AbortSignal.timeout(5000)});if(!r.ok)throw new Error();return r.json();}catch{return DEMO_DATA[table]||[];}
     },
     async insert(table,data){
-      try{const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}`,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:authHeader,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(data)});if(!r.ok){const e=await r.json();throw new Error(e.message);}return r.json();}catch(e){console.error("DB insert error:",e);return[{...data,id:Date.now().toString(),created_at:new Date().toISOString()}];}
+      try{const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}`,{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:authHeader,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(data)});if(!r.ok){const e=await r.json();console.error("DB insert error:",JSON.stringify(e));throw new Error(JSON.stringify(e));}return r.json();}catch(e){console.error("DB insert error:",e.message);throw e;}
     },
     async update(table,id,data){
-      try{const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`,{method:"PATCH",headers:{apikey:SUPABASE_KEY,Authorization:authHeader,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(data)});if(!r.ok){const e=await r.json();throw new Error(e.message);}return r.json();}catch(e){console.error("DB update error:",e);return[data];}
+      try{const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`,{method:"PATCH",headers:{apikey:SUPABASE_KEY,Authorization:authHeader,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(data)});if(!r.ok){const e=await r.json();console.error("DB update error:",JSON.stringify(e));throw new Error(JSON.stringify(e));}return r.json();}catch(e){console.error("DB update error:",e.message);throw e;}
     },
     async delete(table,id){
       try{const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`,{method:"DELETE",headers:{apikey:SUPABASE_KEY,Authorization:authHeader}});if(!r.ok){const e=await r.json();throw new Error(e.message);}}catch(e){console.error("DB delete error:",e);}
@@ -1612,15 +1612,16 @@ function AdminPage({members,setMembers,news,setNews,events,setEvents,albums,setA
         const ni=res[0]||{...payload,id:Date.now().toString(),created_at:new Date().toISOString()};
         if(tab==="gallery")setter(arr=>[{...ni,photos:[],...arr}]);
         else setter(arr=>[ni,...arr]);
-        // For members: now that we have the member ID, update auth_id via serverless
         if(tab==="members" && ni.id && payload.auth_id) {
-          // auth_id already set in payload, serverless already updated it
-          // Update local state with auth_id
           setter(arr=>arr.map(x=>x.id===ni.id?{...x,auth_id:payload.auth_id}:x));
         }
       }
-    }catch(e){console.error(e);}
-    setSaving(false);closeForm();
+      setSaving(false);closeForm();
+    }catch(e){
+      console.error("Save failed:",e.message);
+      setFormError("Eroare la salvare: "+(e.message||"necunoscută"));
+      setSaving(false);
+    }
   };
 
   const handleDelete=async(id)=>{
@@ -2158,6 +2159,10 @@ export default function App() {
     sessionStorage.removeItem("abhr_token");
     sessionStorage.removeItem("abhr_user");
     setPage("home");
+    // Re-fetch all public data so admin changes are immediately visible
+    const[nd,ed,ad,md,pd,rd,edd,cd,ld]=await Promise.all([db.get("news"),db.get("events"),db.get("albums","&order=sort_order.asc"),db.get("members"),db.get("photos"),db.get("research"),db.get("education"),db.get("certificates"),db.get("useful_links","&order=sort_order.asc")]);
+    const aw=(ad||[]).map(a=>({...a,photos:(pd||[]).filter(p=>p.album_id===a.id)}));
+    setNews(nd||[]);setEvents(ed||[]);setAlbums(aw);setMembers(md||[]);setResearch(rd||[]);setEducation(edd||[]);setCertificates(cd||[]);setUsefulLinks(ld||[]);
   };
 
   const safePage=()=>{
