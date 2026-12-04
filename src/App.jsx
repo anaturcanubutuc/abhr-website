@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, createContext, useContext } from "react";
+import { Analytics } from "@vercel/analytics/react";
 
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 const SUPABASE_URL = "https://bfbrleoqsdnqtbutlcha.supabase.co";
@@ -2307,6 +2308,7 @@ export default function App() {
           {showFooter&&<Footer setPage={setPage}/>}
         </div>
       </AuthContext.Provider>
+    <Analytics />
     </LangContext.Provider>
     </ErrorBoundary>
   );
