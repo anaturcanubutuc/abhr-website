@@ -1430,7 +1430,7 @@ function MemberCard({user, lang}) {
               overflow:"hidden",
               zIndex:1,
             }}>
-              <img src={CARD_IMG} alt="" style={{width:"100%",height:"100%",objectFit:"cover",display:"block",borderRadius:16,filter:"brightness(0.82)"}}/>
+              <img src={CARD_IMG} alt="" style={{width:"100%",height:"100%",objectFit:"cover",display:"block",borderRadius:16,filter:"brightness(0.82)",transform:"scaleX(-1)"}}/>
               {/* frosted overlay */}
               <div style={{
                 position:"absolute",
