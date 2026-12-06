@@ -1381,7 +1381,7 @@ function MemberCard({user, lang}) {
         <p style={{margin:"6px 0 0",fontSize:13,color:"#888"}}>{lang==="ro"?"Card digital de identificare — acceptat la evenimentele ABHR":"Digital identification card — accepted at ABHR events"}</p>
       </div>
       <div style={{padding:"32px",display:"flex",flexDirection:"column",alignItems:"center",gap:20}}>
-        {/* Flip card container */}
+        {/* Flip card container — uses opacity+scale swap instead of preserve-3d to avoid browser bugs */}
         <div
           onClick={()=>setFlipped(f=>!f)}
           onMouseEnter={()=>setHovered(true)}
@@ -1391,110 +1391,88 @@ function MemberCard({user, lang}) {
             maxWidth:480,
             aspectRatio:"1.586/1",
             cursor:"pointer",
-            perspective:1000,
             userSelect:"none",
+            position:"relative",
+            filter: hovered ? "drop-shadow(0 12px 32px rgba(0,0,0,0.22))" : "drop-shadow(0 6px 18px rgba(0,0,0,0.13))",
+            transition:"filter 0.2s",
           }}
         >
+          {/* FRONT */}
           <div style={{
-            width:"100%",
-            height:"100%",
-            position:"relative",
-            transformStyle:"preserve-3d",
-            transition:"transform 0.65s cubic-bezier(0.4,0.2,0.2,1)",
-            transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
-            filter: hovered && !flipped ? "drop-shadow(0 12px 32px rgba(0,0,0,0.22))" : "drop-shadow(0 6px 18px rgba(0,0,0,0.13))",
+            position:"absolute",
+            inset:0,
+            borderRadius:16,
+            overflow:"hidden",
+            transition:"opacity 0.35s ease, transform 0.35s ease",
+            opacity: flipped ? 0 : 1,
+            transform: flipped ? "rotateY(90deg)" : "rotateY(0deg)",
+            pointerEvents: flipped ? "none" : "auto",
           }}>
-            {/* FRONT — clean card, no overlay */}
-            <div style={{
-              position:"absolute",
-              width:"100%",
-              height:"100%",
-              backfaceVisibility:"hidden",
-              WebkitBackfaceVisibility:"hidden",
-              borderRadius:16,
-              overflow:"hidden",
-              zIndex:2,
-            }}>
-              <img src={CARD_IMG} alt="ABHR Member Card" style={{width:"100%",height:"100%",objectFit:"cover",display:"block",borderRadius:16}}/>
-            </div>
+            <img src={CARD_IMG} alt="ABHR Member Card" style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>
+          </div>
 
-            {/* BACK — same image, no logo, member info centered */}
+          {/* BACK */}
+          <div style={{
+            position:"absolute",
+            inset:0,
+            borderRadius:16,
+            overflow:"hidden",
+            transition:"opacity 0.35s ease 0.3s, transform 0.35s ease 0.3s",
+            opacity: flipped ? 1 : 0,
+            transform: flipped ? "rotateY(0deg)" : "rotateY(-90deg)",
+            pointerEvents: flipped ? "auto" : "none",
+          }}>
+            <img src={CARD_IMG} alt="" style={{width:"100%",height:"100%",objectFit:"cover",display:"block",filter:"brightness(0.82)"}}/>
+            {/* frosted overlay */}
+            <div style={{position:"absolute",inset:0,background:"rgba(10,37,64,0.45)",backdropFilter:"blur(2px)"}}/>
+            {/* member info */}
             <div style={{
               position:"absolute",
-              width:"100%",
-              height:"100%",
-              backfaceVisibility:"hidden",
-              WebkitBackfaceVisibility:"hidden",
-              transform:"rotateY(180deg)",
-              borderRadius:16,
-              overflow:"hidden",
-              zIndex:1,
+              inset:0,
+              display:"flex",
+              flexDirection:"column",
+              alignItems:"center",
+              justifyContent:"center",
+              gap:12,
+              padding:24,
             }}>
-              <img src={CARD_IMG} alt="" style={{width:"100%",height:"100%",objectFit:"cover",display:"block",borderRadius:16,filter:"brightness(0.82)",transform:"scaleX(-1)"}}/>
-              {/* frosted overlay */}
               <div style={{
-                position:"absolute",
-                inset:0,
-                background:"rgba(10,37,64,0.45)",
-                backdropFilter:"blur(2px)",
-                borderRadius:16,
-              }}/>
-              {/* member info */}
-              <div style={{
-                position:"absolute",
-                inset:0,
+                background:"rgba(255,255,255,0.12)",
+                border:"1px solid rgba(255,255,255,0.25)",
+                borderRadius:12,
+                padding:"22px 36px",
                 display:"flex",
                 flexDirection:"column",
                 alignItems:"center",
-                justifyContent:"center",
-                gap:12,
-                padding:24,
+                gap:10,
+                backdropFilter:"blur(8px)",
               }}>
+                <div style={{fontSize:11,color:"rgba(255,255,255,0.65)",letterSpacing:2.5,textTransform:"uppercase",fontWeight:700}}>
+                  {lang==="ro"?"Membru Oficial":"Official Member"}
+                </div>
+                <div style={{fontSize:"clamp(16px,3vw,22px)",color:"white",fontWeight:800,fontFamily:"Georgia,serif",textAlign:"center",letterSpacing:0.3}}>
+                  {user?.name}
+                </div>
                 <div style={{
-                  background:"rgba(255,255,255,0.12)",
-                  border:"1px solid rgba(255,255,255,0.25)",
-                  borderRadius:12,
-                  padding:"22px 36px",
-                  display:"flex",
-                  flexDirection:"column",
-                  alignItems:"center",
-                  gap:10,
-                  backdropFilter:"blur(8px)",
+                  fontSize:"clamp(13px,2.2vw,16px)",
+                  color:"rgba(255,255,255,0.9)",
+                  fontWeight:700,
+                  letterSpacing:3,
+                  fontFamily:"monospace",
+                  background:"rgba(255,255,255,0.1)",
+                  padding:"6px 16px",
+                  borderRadius:6,
                 }}>
-                  <div style={{fontSize:11,color:"rgba(255,255,255,0.65)",letterSpacing:2.5,textTransform:"uppercase",fontWeight:700}}>
-                    {lang==="ro"?"Membru Oficial":"Official Member"}
-                  </div>
-                  <div style={{fontSize:"clamp(16px,3vw,22px)",color:"white",fontWeight:800,fontFamily:"Georgia,serif",textAlign:"center",letterSpacing:0.3}}>
-                    {user?.name}
-                  </div>
-                  <div style={{
-                    fontSize:"clamp(13px,2.2vw,16px)",
-                    color:"rgba(255,255,255,0.9)",
-                    fontWeight:700,
-                    letterSpacing:3,
-                    fontFamily:"monospace",
-                    background:"rgba(255,255,255,0.1)",
-                    padding:"6px 16px",
-                    borderRadius:6,
-                  }}>
-                    {user?.card_number}
-                  </div>
-                </div>
-                <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",letterSpacing:0.5}}>
-                  Alianța pentru Boli Hepatice Rare din Moldova
+                  {user?.card_number}
                 </div>
               </div>
-              {/* tap again hint */}
-              <div style={{
-                position:"absolute",
-                bottom:12,
-                right:16,
-                fontSize:12,
-                color:"rgba(255,255,255,0.45)",
-                fontWeight:600,
-              }}>
-                {lang==="ro"?"Apasă din nou pentru a întoarce":"Tap again to flip back"}
+              <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",letterSpacing:0.5}}>
+                Alianța pentru Boli Hepatice Rare din Moldova
               </div>
+            </div>
+            {/* tap again hint */}
+            <div style={{position:"absolute",bottom:12,right:16,fontSize:12,color:"rgba(255,255,255,0.45)",fontWeight:600}}>
+              {lang==="ro"?"Apasă din nou pentru a întoarce":"Tap again to flip back"}
             </div>
           </div>
         </div>
