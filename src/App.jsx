@@ -2259,7 +2259,11 @@ export default function App() {
       // Try to fetch member record using auth token
       try {
         const memberDb = makeDb(result.access_token);
-        const memberData = await memberDb.get("members", "&auth_id=eq." + result.user.id);
+        const [memberData, memberCerts] = await Promise.all([
+          memberDb.get("members", "&auth_id=eq." + result.user.id),
+          memberDb.get("certificates"),
+        ]);
+        if(memberCerts?.length >= 0) setCertificates(memberCerts);
         if(memberData?.[0]) {
           const member = {...memberData[0], authToken: result.access_token};
           setUser(member);
