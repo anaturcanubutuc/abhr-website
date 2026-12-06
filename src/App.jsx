@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, createContext, useContext } from "react";
-import { Analytics } from "@vercel/analytics/react";
 
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 const SUPABASE_URL = "https://bfbrleoqsdnqtbutlcha.supabase.co";
@@ -1369,6 +1368,162 @@ function LoginPage({setPage}) {
 }
 
 // ─── PROFILE PAGE ─────────────────────────────────────────────────────────────
+const CARD_IMG = "https://bfbrleoqsdnqtbutlcha.supabase.co/storage/v1/object/public/images/MemberCardDesign.png";
+
+function MemberCard({user, lang}) {
+  const [flipped, setFlipped] = useState(false);
+  const [hovered, setHovered] = useState(false);
+
+  return (
+    <div style={{background:"white",borderRadius:20,overflow:"hidden",boxShadow:"0 4px 24px rgba(0,0,0,0.07)"}}>
+      <div style={{padding:"28px 32px",borderBottom:"1px solid #f0f0f0"}}>
+        <h2 style={{fontFamily:"Georgia,serif",fontSize:22,color:"#1a1a1a",margin:0}}>{lang==="ro"?"Card de Membru":"Member Card"}</h2>
+        <p style={{margin:"6px 0 0",fontSize:13,color:"#888"}}>{lang==="ro"?"Card digital de identificare — acceptat la evenimentele ABHR":"Digital identification card — accepted at ABHR events"}</p>
+      </div>
+      <div style={{padding:"32px",display:"flex",flexDirection:"column",alignItems:"center",gap:20}}>
+        {/* Flip card container */}
+        <div
+          onClick={()=>setFlipped(f=>!f)}
+          onMouseEnter={()=>setHovered(true)}
+          onMouseLeave={()=>setHovered(false)}
+          style={{
+            width:"100%",
+            maxWidth:480,
+            aspectRatio:"1.586/1",
+            cursor:"pointer",
+            perspective:1000,
+            userSelect:"none",
+          }}
+        >
+          <div style={{
+            width:"100%",
+            height:"100%",
+            position:"relative",
+            transformStyle:"preserve-3d",
+            transition:"transform 0.65s cubic-bezier(0.4,0.2,0.2,1)",
+            transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+            filter: hovered && !flipped ? "drop-shadow(0 12px 32px rgba(0,0,0,0.22))" : "drop-shadow(0 6px 18px rgba(0,0,0,0.13))",
+          }}>
+            {/* FRONT — card image, logo visible, hint at bottom */}
+            <div style={{
+              position:"absolute",
+              width:"100%",
+              height:"100%",
+              backfaceVisibility:"hidden",
+              WebkitBackfaceVisibility:"hidden",
+              borderRadius:16,
+              overflow:"hidden",
+            }}>
+              <img src={CARD_IMG} alt="ABHR Member Card" style={{width:"100%",height:"100%",objectFit:"cover",display:"block",borderRadius:16}}/>
+              {/* subtle hint overlay at bottom */}
+              <div style={{
+                position:"absolute",
+                bottom:0,left:0,right:0,
+                background:"linear-gradient(transparent, rgba(0,0,0,0.38))",
+                borderRadius:"0 0 16px 16px",
+                padding:"28px 20px 14px",
+                display:"flex",
+                alignItems:"center",
+                justifyContent:"center",
+                gap:7,
+              }}>
+                <span style={{fontSize:14,color:"rgba(255,255,255,0.88)",fontWeight:600,letterSpacing:0.3}}>
+                  {lang==="ro"?"Apasă pentru a vizualiza cardul":"Tap to view your card"}
+                </span>
+                <span style={{fontSize:16}}>👆</span>
+              </div>
+            </div>
+
+            {/* BACK — same image, no logo, member info centered */}
+            <div style={{
+              position:"absolute",
+              width:"100%",
+              height:"100%",
+              backfaceVisibility:"hidden",
+              WebkitBackfaceVisibility:"hidden",
+              transform:"rotateY(180deg)",
+              borderRadius:16,
+              overflow:"hidden",
+            }}>
+              <img src={CARD_IMG} alt="" style={{width:"100%",height:"100%",objectFit:"cover",display:"block",borderRadius:16,filter:"brightness(0.82)"}}/>
+              {/* frosted overlay */}
+              <div style={{
+                position:"absolute",
+                inset:0,
+                background:"rgba(10,37,64,0.45)",
+                backdropFilter:"blur(2px)",
+                borderRadius:16,
+              }}/>
+              {/* member info */}
+              <div style={{
+                position:"absolute",
+                inset:0,
+                display:"flex",
+                flexDirection:"column",
+                alignItems:"center",
+                justifyContent:"center",
+                gap:12,
+                padding:24,
+              }}>
+                <div style={{
+                  background:"rgba(255,255,255,0.12)",
+                  border:"1px solid rgba(255,255,255,0.25)",
+                  borderRadius:12,
+                  padding:"22px 36px",
+                  display:"flex",
+                  flexDirection:"column",
+                  alignItems:"center",
+                  gap:10,
+                  backdropFilter:"blur(8px)",
+                }}>
+                  <div style={{fontSize:11,color:"rgba(255,255,255,0.65)",letterSpacing:2.5,textTransform:"uppercase",fontWeight:700}}>
+                    {lang==="ro"?"Membru Oficial":"Official Member"}
+                  </div>
+                  <div style={{fontSize:"clamp(16px,3vw,22px)",color:"white",fontWeight:800,fontFamily:"Georgia,serif",textAlign:"center",letterSpacing:0.3}}>
+                    {user?.name}
+                  </div>
+                  <div style={{
+                    fontSize:"clamp(13px,2.2vw,16px)",
+                    color:"rgba(255,255,255,0.9)",
+                    fontWeight:700,
+                    letterSpacing:3,
+                    fontFamily:"monospace",
+                    background:"rgba(255,255,255,0.1)",
+                    padding:"6px 16px",
+                    borderRadius:6,
+                  }}>
+                    {user?.card_number}
+                  </div>
+                </div>
+                <div style={{fontSize:12,color:"rgba(255,255,255,0.5)",letterSpacing:0.5}}>
+                  Alianța pentru Boli Hepatice Rare din Moldova
+                </div>
+              </div>
+              {/* tap again hint */}
+              <div style={{
+                position:"absolute",
+                bottom:12,
+                right:16,
+                fontSize:12,
+                color:"rgba(255,255,255,0.45)",
+                fontWeight:600,
+              }}>
+                {lang==="ro"?"Apasă din nou pentru a întoarce":"Tap again to flip back"}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p style={{fontSize:12,color:"#aaa",textAlign:"center",maxWidth:380,margin:0}}>
+          {lang==="ro"
+            ? "🔒 Cardul tău digital de membru. Prezintă-l la evenimentele ABHR ca alternativă la cardul fizic."
+            : "🔒 Your digital membership card. Present it at ABHR events as an alternative to the physical card."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function ProfilePage({certificates,events,accessToken:accessTokenProp}) {
   const {lang} = useLang();
   const {user} = useAuth();
@@ -1439,6 +1594,9 @@ function ProfilePage({certificates,events,accessToken:accessTokenProp}) {
               ))}
             </div>
           </div>
+          {/* Digital Member Card */}
+          <MemberCard user={user} lang={lang}/>
+
           {/* Change Password */}
           <div style={{background:"white",borderRadius:20,overflow:"hidden",boxShadow:"0 4px 24px rgba(0,0,0,0.07)",marginBottom:32}}>
             <div style={{padding:"20px 32px",borderBottom:"1px solid #f0f0f0",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
@@ -2308,7 +2466,6 @@ export default function App() {
           {showFooter&&<Footer setPage={setPage}/>}
         </div>
       </AuthContext.Provider>
-    <Analytics />
     </LangContext.Provider>
     </ErrorBoundary>
   );
