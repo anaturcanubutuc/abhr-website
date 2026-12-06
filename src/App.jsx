@@ -1403,7 +1403,9 @@ function MemberCard({user, lang}) {
             inset:0,
             borderRadius:16,
             overflow:"hidden",
-            transition:"opacity 0.35s ease, transform 0.35s ease",
+            transition: flipped
+              ? "opacity 0.3s ease 0s, transform 0.3s ease 0s"
+              : "opacity 0.3s ease 0.3s, transform 0.3s ease 0.3s",
             opacity: flipped ? 0 : 1,
             transform: flipped ? "rotateY(90deg)" : "rotateY(0deg)",
             pointerEvents: flipped ? "none" : "auto",
@@ -1417,7 +1419,9 @@ function MemberCard({user, lang}) {
             inset:0,
             borderRadius:16,
             overflow:"hidden",
-            transition:"opacity 0.35s ease 0.3s, transform 0.35s ease 0.3s",
+            transition: flipped
+              ? "opacity 0.3s ease 0.3s, transform 0.3s ease 0.3s"
+              : "opacity 0.3s ease 0s, transform 0.3s ease 0s",
             opacity: flipped ? 1 : 0,
             transform: flipped ? "rotateY(0deg)" : "rotateY(-90deg)",
             pointerEvents: flipped ? "auto" : "none",
