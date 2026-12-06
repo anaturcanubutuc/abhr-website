@@ -1404,7 +1404,7 @@ function MemberCard({user, lang}) {
             transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
             filter: hovered && !flipped ? "drop-shadow(0 12px 32px rgba(0,0,0,0.22))" : "drop-shadow(0 6px 18px rgba(0,0,0,0.13))",
           }}>
-            {/* FRONT — card image, logo visible, hint at bottom */}
+            {/* FRONT — clean card, no overlay */}
             <div style={{
               position:"absolute",
               width:"100%",
@@ -1413,25 +1413,9 @@ function MemberCard({user, lang}) {
               WebkitBackfaceVisibility:"hidden",
               borderRadius:16,
               overflow:"hidden",
+              zIndex:2,
             }}>
               <img src={CARD_IMG} alt="ABHR Member Card" style={{width:"100%",height:"100%",objectFit:"cover",display:"block",borderRadius:16}}/>
-              {/* subtle hint overlay at bottom */}
-              <div style={{
-                position:"absolute",
-                bottom:0,left:0,right:0,
-                background:"linear-gradient(transparent, rgba(0,0,0,0.38))",
-                borderRadius:"0 0 16px 16px",
-                padding:"28px 20px 14px",
-                display:"flex",
-                alignItems:"center",
-                justifyContent:"center",
-                gap:7,
-              }}>
-                <span style={{fontSize:14,color:"rgba(255,255,255,0.88)",fontWeight:600,letterSpacing:0.3}}>
-                  {lang==="ro"?"Apasă pentru a vizualiza cardul":"Tap to view your card"}
-                </span>
-                <span style={{fontSize:16}}>👆</span>
-              </div>
             </div>
 
             {/* BACK — same image, no logo, member info centered */}
@@ -1444,6 +1428,7 @@ function MemberCard({user, lang}) {
               transform:"rotateY(180deg)",
               borderRadius:16,
               overflow:"hidden",
+              zIndex:1,
             }}>
               <img src={CARD_IMG} alt="" style={{width:"100%",height:"100%",objectFit:"cover",display:"block",borderRadius:16,filter:"brightness(0.82)"}}/>
               {/* frosted overlay */}
@@ -1515,9 +1500,14 @@ function MemberCard({user, lang}) {
         </div>
 
         <p style={{fontSize:12,color:"#aaa",textAlign:"center",maxWidth:380,margin:0}}>
+          {flipped
+            ? (lang==="ro"?"👆 Apasă cardul pentru a-l întoarce":"👆 Tap the card to flip back")
+            : (lang==="ro"?"👆 Apasă cardul pentru a vizualiza datele":"👆 Tap the card to reveal your details")}
+        </p>
+        <p style={{fontSize:12,color:"#bbb",textAlign:"center",maxWidth:380,margin:0}}>
           {lang==="ro"
-            ? "🔒 Cardul tău digital de membru. Prezintă-l la evenimentele ABHR ca alternativă la cardul fizic."
-            : "🔒 Your digital membership card. Present it at ABHR events as an alternative to the physical card."}
+            ? "🔒 Card digital de membru — acceptat la evenimentele ABHR ca alternativă la cardul fizic."
+            : "🔒 Digital membership card — accepted at ABHR events as an alternative to the physical card."}
         </p>
       </div>
     </div>
